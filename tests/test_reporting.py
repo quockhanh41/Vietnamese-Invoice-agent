@@ -186,7 +186,12 @@ def test_a_fabricated_number_rejects_the_whole_commentary():
     )
     result = reporting.narrate(_facts(), gateway=gw)
     assert result.source == "template"
-    assert Decimal("8000000") in result.rejected
+    assert "8.000.000" in result.rejected
+    # The rejected commentary is kept, not discarded: `scripts/eval_reporting.py`
+    # must score what the MODEL wrote, and a rejection nobody can read back is
+    # not diagnosable (review 2026-08-06).
+    assert result.model_commentary is not None
+    assert "8.000.000" in result.model_commentary.observations[0]
 
 
 def test_a_supported_number_written_vietnamese_style_survives_the_guard():
@@ -195,6 +200,30 @@ def test_a_supported_number_written_vietnamese_style_survives_the_guard():
     accepts anything."""
     gw = _FakeGateway(_json_reply("Vượt 6.525.000 đồng.", ["Đã dùng 118,6% hạn mức."]))
     assert reporting.narrate(_facts(), gateway=gw).source == "llm"
+
+
+def test_a_number_the_normalizer_cannot_read_is_unsupported_not_ignored():
+    """The guard fails CLOSED. Found 2026-08-06 by review, measured on the
+    shipped code: `99.999.999,99` — grouped thousands plus a decimal comma, the
+    ordinary Vietnamese money form — parsed as nothing, so it left the
+    unsupported set EMPTY and the fabrication was accepted.
+
+    Two forms are pinned here because they fail for different reasons: the
+    money form must now PARSE (and be caught as absent from the facts), while
+    `1.234.56` is malformed under any convention and must be caught as
+    unreadable. Both are fabrications; neither may pass.
+    """
+    for fabricated in ("99.999.999,99", "1.234.56"):
+        commentary = ReportCommentary(
+            summary=f"MKT vượt ngân sách {fabricated} đồng.", observations=[]
+        )
+        assert fabricated in reporting.unsupported_numbers(commentary, _facts())
+
+
+def test_vietnamese_money_with_a_decimal_comma_is_read_as_one_number():
+    """`6.525.000,50` is six-and-a-half million and fifty xu, not three numbers.
+    Failing closed on it would be safe but wrong — it would reject correct prose."""
+    assert reporting.numbers_in("vượt 6.525.000,50 đồng") == {Decimal("6525000.50")}
 
 
 def test_a_replay_miss_degrades_to_the_template_not_an_error():

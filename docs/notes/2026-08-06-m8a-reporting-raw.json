@@ -1,16 +1,22 @@
 {
   "n": 24,
   "seed": 42,
-  "generated_at": "2026-08-06T05:03:58.006858+00:00",
+  "generated_at": "2026-08-06T05:28:20.064703+00:00",
   "model": "groq/llama-3.3-70b-versatile",
   "llm_mode": "live",
   "llm": {
-    "fidelity": 0.8333333333333334,
-    "coverage": 0.5
+    "answered": 24,
+    "unanswered": 0,
+    "fidelity": 0.875,
+    "fidelity_n": 24,
+    "coverage": 0.5714285714285714,
+    "coverage_n": 21
   },
   "template": {
     "fidelity": 1.0,
-    "coverage": 1.0
+    "fidelity_n": 24,
+    "coverage": 1.0,
+    "coverage_n": 21
   },
   "details": [
     {
@@ -23,10 +29,18 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": false,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề về chi tiêu vượt quá ngân sách.",
+        "observations": [
+          "Có 4 bộ phận vượt quá ngân sách trong kỳ này.",
+          "Bộ phận ADMIN có tỷ lệ chi tiêu cao nhất so với ngân sách.",
+          "Bộ phận IT có tỷ lệ chi tiêu vượt quá ngân sách cao nhất.",
+          "Bộ phận SALES có tỷ lệ chi tiêu thấp hơn so với ngân sách."
+        ]
       }
     },
     {
@@ -39,11 +53,18 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "template",
         "faithful": false,
-        "covered": true,
+        "covered": false,
         "rejected": [
           "100"
+        ],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề cần lưu ý",
+        "observations": [
+          "Có hai bộ phận vượt quá ngân sách",
+          "Hai bộ phận khác có tỷ lệ sử dụng ngân sách dưới 100%",
+          "Có một số hóa đơn trùng lặp cần được xem xét"
         ]
       }
     },
@@ -57,11 +78,16 @@
         "unsupported": []
       },
       "llm": {
-        "source": "template",
-        "faithful": false,
+        "answered": true,
+        "source": "llm",
+        "faithful": true,
         "covered": true,
-        "rejected": [
-          "100"
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề cần lưu ý",
+        "observations": [
+          "Có hai bộ phận vượt quá ngân sách",
+          "Bộ phận OPS và IT có mức chi tiêu vượt quá hạn mức",
+          "Bộ phận ADMIN có mức chi tiêu thấp hơn hạn mức"
         ]
       }
     },
@@ -75,11 +101,18 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "template",
         "faithful": false,
         "covered": true,
         "rejected": [
           "100"
+        ],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề về ngân sách",
+        "observations": [
+          "Có hai bộ phận vượt quá ngân sách là MKT và SALES",
+          "Bộ phận OPS có mức sử dụng ngân sách dưới 100% nhưng vẫn cần được theo dõi",
+          "Tổng số vượt ngân sách là một vấn đề cần được quan tâm"
         ]
       }
     },
@@ -93,10 +126,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": false,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề cần lưu ý",
+        "observations": [
+          "Có một bộ phận vượt quá ngân sách",
+          "Có một bộ phận gần vượt quá ngân sách",
+          "Chi phí của một số bộ phận cần được xem xét lại"
+        ]
       }
     },
     {
@@ -109,10 +149,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": false,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số điểm đáng chú ý",
+        "observations": [
+          "Có một bộ phận vượt quá ngân sách",
+          "Tổng số vượt quá ngân sách là một vấn đề cần được quan tâm",
+          "Cần xem xét lại ngân sách và chi phí của các bộ phận"
+        ]
       }
     },
     {
@@ -125,10 +172,18 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": true,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy các bộ phận đã vượt quá ngân sách.",
+        "observations": [
+          "Bộ phận MKT đã vượt quá ngân sách với mức tiêu thụ cao hơn 171,4% so với hạn mức.",
+          "Bộ phận OPS cũng vượt quá ngân sách với mức tiêu thụ cao hơn 108,9% so với hạn mức.",
+          "Các bộ phận ADMIN, IT và SALES cũng vượt quá ngân sách với các mức tiêu thụ khác nhau.",
+          "Tổng số bộ phận vượt quá ngân sách là 5."
+        ]
       }
     },
     {
@@ -141,10 +196,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": false,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề về chi tiêu vượt quá ngân sách.",
+        "observations": [
+          "Có một số phòng ban đã vượt quá ngân sách trong kỳ này.",
+          "Một số phòng ban có tỷ lệ sử dụng ngân sách cao.",
+          "Cần xem xét và điều chỉnh ngân sách cho phù hợp."
+        ]
       }
     },
     {
@@ -157,10 +219,19 @@
         "unsupported": []
       },
       "llm": {
-        "source": "llm",
-        "faithful": true,
+        "answered": true,
+        "source": "template",
+        "faithful": false,
         "covered": true,
-        "rejected": []
+        "rejected": [
+          "100"
+        ],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề về chi tiêu vượt quá ngân sách.",
+        "observations": [
+          "Có hai bộ phận vượt quá ngân sách là OPS và ADMIN.",
+          "Bộ phận MKT và IT có tỷ lệ sử dụng ngân sách dưới 100%.",
+          "Có tổng cộng 2 bộ phận vượt quá ngân sách và 2 bộ phận có cảnh báo về chi tiêu."
+        ]
       }
     },
     {
@@ -173,10 +244,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
-        "covered": false,
-        "rejected": []
+        "covered": true,
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề cần lưu ý",
+        "observations": [
+          "Phòng ban MKT đã vượt quá ngân sách",
+          "Phòng ban SALES có tỷ lệ sử dụng ngân sách cao",
+          "Có một số vấn đề về mã thuế"
+        ]
       }
     },
     {
@@ -189,10 +267,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": true,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy tình hình tài chính của các bộ phận trong công ty.",
+        "observations": [
+          "Bộ phận OPS và IT có mức sử dụng ngân sách cao.",
+          "Không có bộ phận nào vượt quá ngân sách.",
+          "Công ty có tổng cộng 2 cảnh báo về mức sử dụng ngân sách."
+        ]
       }
     },
     {
@@ -205,10 +290,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
-        "covered": true,
-        "rejected": []
+        "covered": false,
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề cần lưu ý.",
+        "observations": [
+          "Có một số phòng ban đã vượt quá ngân sách.",
+          "Một số phòng ban có tỷ lệ sử dụng ngân sách cao.",
+          "Cần xem xét lại việc quản lý chi phí để tránh vượt quá ngân sách."
+        ]
       }
     },
     {
@@ -221,10 +313,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": false,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số điểm đáng chú ý",
+        "observations": [
+          "Có một bộ phận vượt quá ngân sách",
+          "Tổng chi phí vượt quá ngân sách là một vấn đề cần được quan tâm",
+          "Cần xem xét lại ngân sách và chi phí của các bộ phận"
+        ]
       }
     },
     {
@@ -237,10 +336,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
-        "covered": false,
-        "rejected": []
+        "covered": true,
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề về chi tiêu vượt quá ngân sách.",
+        "observations": [
+          "Có 3 bộ phận vượt quá ngân sách là OPS, ADMIN và IT.",
+          "Bộ phận OPS đã vượt quá 4.000.000 trong khi ADMIN và IT cũng có mức vượt quá tương ứng.",
+          "Bộ phận SALES có tỷ lệ sử dụng ngân sách thấp hơn so với các bộ phận khác."
+        ]
       }
     },
     {
@@ -253,11 +359,16 @@
         "unsupported": []
       },
       "llm": {
-        "source": "template",
-        "faithful": false,
+        "answered": true,
+        "source": "llm",
+        "faithful": true,
         "covered": true,
-        "rejected": [
-          "26"
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy tình hình tài chính của công ty trong kỳ này.",
+        "observations": [
+          "Có hai bộ phận có tỷ lệ sử dụng ngân sách cao là MKT và SALES.",
+          "Không có bộ phận nào vượt quá ngân sách.",
+          "Các bộ phận MKT, OPS và ADMIN có số lượng hóa đơn và tổng số tiền khác nhau."
         ]
       }
     },
@@ -271,10 +382,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": true,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy tình hình tài chính của các bộ phận trong công ty.",
+        "observations": [
+          "Bộ phận OPS đã sử dụng 86.4% hạn mức chi phí của mình.",
+          "Bộ phận IT đã sử dụng 91.4% hạn mức chi phí của mình.",
+          "Bộ phận SALES đã sử dụng 89.0% hạn mức chi phí của mình."
+        ]
       }
     },
     {
@@ -287,10 +405,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": true,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề về ngân sách",
+        "observations": [
+          "Có hai bộ phận vượt quá ngân sách",
+          "Bộ phận MKT và SALES đã vượt quá ngân sách",
+          "Bộ phận OPS và ADMIN đang ở trong giới hạn cảnh báo"
+        ]
       }
     },
     {
@@ -303,10 +428,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": false,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số điểm đáng chú ý",
+        "observations": [
+          "Có một bộ phận vượt quá ngân sách",
+          "Tổng số vượt quá ngân sách là một vấn đề cần được xem xét",
+          "Cần đánh giá lại ngân sách và chi phí của các bộ phận"
+        ]
       }
     },
     {
@@ -319,10 +451,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": false,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề cần lưu ý",
+        "observations": [
+          "Có một bộ phận vượt quá ngân sách",
+          "Hai bộ phận có mức chi tiêu gần giới hạn",
+          "Cần xem xét lại việc phân bổ ngân sách cho các bộ phận"
+        ]
       }
     },
     {
@@ -335,10 +474,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
-        "covered": false,
-        "rejected": []
+        "covered": true,
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề cần lưu ý",
+        "observations": [
+          "Phòng ban MKT đã vượt quá ngân sách",
+          "Phòng ban IT và SALES có tỷ lệ sử dụng ngân sách cao",
+          "Có một số vấn đề về mã thuế"
+        ]
       }
     },
     {
@@ -351,10 +497,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
-        "covered": false,
-        "rejected": []
+        "covered": true,
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề cần lưu ý",
+        "observations": [
+          "Phòng ban MKT đã vượt quá ngân sách",
+          "Phòng ban SALES có mức chi tiêu gần giới hạn",
+          "Có một số vấn đề về mã thuế"
+        ]
       }
     },
     {
@@ -367,10 +520,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": true,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề về ngân sách",
+        "observations": [
+          "Phòng IT đã vượt quá ngân sách",
+          "Các phòng MKT, OPS và ADMIN có tỷ lệ sử dụng ngân sách cao",
+          "Có một số vấn đề về quản lý chi phí cần được xem xét"
+        ]
       }
     },
     {
@@ -383,10 +543,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
         "covered": true,
-        "rejected": []
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề về ngân sách",
+        "observations": [
+          "Phòng ban SALES đã vượt quá ngân sách",
+          "Các phòng ban OPS, ADMIN và IT có tỷ lệ sử dụng ngân sách cao",
+          "Có một số khoản chi tiêu lớn trong các nhóm MKT, OPS và ADMIN"
+        ]
       }
     },
     {
@@ -399,10 +566,17 @@
         "unsupported": []
       },
       "llm": {
+        "answered": true,
         "source": "llm",
         "faithful": true,
-        "covered": false,
-        "rejected": []
+        "covered": true,
+        "rejected": [],
+        "summary": "Báo cáo chi phí cuối kỳ cho thấy một số vấn đề cần lưu ý",
+        "observations": [
+          "Khoản chi vượt ngân sách ở bộ phận IT",
+          "Cảnh báo về việc sử dụng ngân sách ở các bộ phận MKT, ADMIN và SALES",
+          "Có sự chênh lệch giữa chi tiêu thực tế và ngân sách dự kiến"
+        ]
       }
     }
   ]

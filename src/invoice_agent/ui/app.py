@@ -143,14 +143,25 @@ def page_reports() -> None:
         # when every number in it is one Python computed (agents/reporting.py).
         st.caption(f"Nguồn nhận xét: {note['source']}")
 
-    budgets = _guard(api.budget_report) or []
+    # Scoped to the SAME period as the commentary above. Fetching every period
+    # here while the narrative spoke about one was a real disagreement waiting
+    # for a second period to exist (review 2026-08-06) — and this module's whole
+    # promise is that the narrative and the dashboard cannot disagree.
+    budgets = _guard(api.budget_report, period=period) or []
     st.subheader("Ngân sách")
     if budgets:
         # float() is DISPLAY ONLY. Money is Decimal everywhere else in this
         # system (M1); a float that reached the API or the database would lose
         # the last đồng. st.bar_chart cannot plot Decimal.
+        #
+        # Keyed by department AND category: a department may hold several budget
+        # rows, and keying on the code alone silently dropped all but the last.
         chart = {
-            row["department_code"]: {
+            (
+                row["department_code"]
+                if not row.get("category")
+                else f"{row['department_code']}/{row['category']}"
+            ): {
                 "Hạn mức": float(row.get("amount_limit", 0)),
                 "Đã dùng": float(row.get("consumed", 0)),
             }

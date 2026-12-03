@@ -26,6 +26,12 @@ from invoice_agent.llm.structured import call_structured
 # and punctuation around it are not part of the token.
 _NUMBER_TOKEN = re.compile(r"\d[\d.,]*")
 _VN_THOUSANDS = re.compile(r"^[1-9]\d{0,2}(\.\d{3})+$")
+# Full Vietnamese money: grouped thousands AND a decimal comma — `6.525.000,50`.
+# Added 2026-08-06 by the M8-A review, which measured this form being DROPPED by
+# the normalizer and therefore accepted by the guard as if it were supported
+# (docs/notes/2026-08-06-m8a-reporting.md §"Review 2026-08-06"). It is how an
+# accountant writes money, so it must parse, not merely fail closed.
+_VN_MONEY = re.compile(r"^[1-9]\d{0,2}(\.\d{3})+,\d+$")
 _EN_THOUSANDS = re.compile(r"^\d{1,3}(,\d{3})+$")
 _VN_DECIMAL = re.compile(r"^\d+,\d+$")
 
@@ -36,10 +42,15 @@ def _to_decimal(token: str) -> Decimal | None:
     `6.525.000` is 6525000 (dot groups thousands) but `0.083` is 0.083 (dot is a
     decimal point, the form `db/queries` stringifies Decimals into). The grouping
     patterns disambiguate: thousands groups are exactly three digits.
+
+    `None` means "this is not a number I can read" — NOT "there is no number
+    here". Callers must fail closed on it; see `unsupported_numbers`.
     """
     token = token.rstrip(".,")
     if _VN_THOUSANDS.match(token):
         token = token.replace(".", "")
+    elif _VN_MONEY.match(token):
+        token = token.replace(".", "").replace(",", ".")
     elif _EN_THOUSANDS.match(token):
         token = token.replace(",", "")
     elif _VN_DECIMAL.match(token):
@@ -50,16 +61,25 @@ def _to_decimal(token: str) -> Decimal | None:
         return None
 
 
-def numbers_in(text: str) -> set[Decimal]:
-    """Every number a reader would see in `text`.
+def number_tokens(text: str) -> list[str]:
+    """Every numeric token as written, parseable or not."""
+    return [match.group() for match in _NUMBER_TOKEN.finditer(text)]
 
-    Used on BOTH sides of the guard — the narrative and the facts — so the two
-    cannot disagree about what a number is. `Decimal` equality is numeric, so
-    `35000000.00` and `35.000.000` are the same member of the set.
+
+def numbers_in(text: str) -> set[Decimal]:
+    """Every number a reader would see in `text`, as far as it can be read.
+
+    Used on the FACT side of the guard. Unreadable tokens are omitted here,
+    which is safe in that direction: a fact that cannot be parsed simply grants
+    the narrative nothing. On the NARRATIVE side omitting it would grant a free
+    pass, so `unsupported_numbers` reads tokens instead of calling this.
+
+    `Decimal` equality is numeric, so `35000000.00` and `35.000.000` are the
+    same member of the set.
     """
     found = set()
-    for match in _NUMBER_TOKEN.finditer(text):
-        value = _to_decimal(match.group())
+    for token in number_tokens(text):
+        value = _to_decimal(token)
         if value is not None:
             found.add(value)
     return found
@@ -306,13 +326,40 @@ class Narration:
 
     commentary: ReportCommentary
     source: Literal["llm", "template"]
-    rejected: tuple[Decimal, ...] = ()
+    rejected: tuple[str, ...] = ()
+    # What the model actually wrote, kept even when it was rejected. Added
+    # 2026-08-06 by the M8-A review: `scripts/eval_reporting.py` was scoring the
+    # TEMPLATE's prose as the model's on every rejected row, because that is
+    # what `commentary` holds after a rejection. Also makes a rejection
+    # diagnosable instead of a bare list of offending numbers.
+    model_commentary: ReportCommentary | None = None
+    # Set when the model never answered at all (rate limit, replay miss). A
+    # transport failure is NOT a fidelity failure, and the eval must not score
+    # it as one — the confusion M6-C found in its own Auditor run.
+    failure: str | None = None
 
 
-def unsupported_numbers(commentary: ReportCommentary, facts: ReportFacts) -> set[Decimal]:
-    """Numbers the commentary says that `facts` does not contain."""
-    said = numbers_in(" ".join([commentary.summary, *commentary.observations]))
-    return said - fact_numbers(facts)
+def unsupported_numbers(commentary: ReportCommentary, facts: ReportFacts) -> set[str]:
+    """Numeric tokens the commentary says that `facts` does not support.
+
+    Returns the tokens AS WRITTEN, and fails closed: a token this module cannot
+    parse counts as unsupported.
+
+    That is the whole point, and the first cut had it backwards. Measured
+    2026-08-06 by the M8-A review: `numbers_in` dropped every token it could not
+    read, so a commentary claiming `99.999.999,99` — grouped thousands plus a
+    decimal comma, the ordinary Vietnamese money form — produced an EMPTY
+    unsupported set and sailed through the guard. A guard whose bypass is
+    "write the number the way an accountant writes it" is not a guard.
+    """
+    text = " ".join([commentary.summary, *commentary.observations])
+    supported = fact_numbers(facts)
+    unsupported = set()
+    for token in number_tokens(text):
+        value = _to_decimal(token)
+        if value is None or value not in supported:
+            unsupported.add(token)
+    return unsupported
 
 
 def narrate(
@@ -337,15 +384,20 @@ def narrate(
             system_prompt=SYSTEM_PROMPT_VI,
             calls=calls,
         )
-    except RuntimeError:
-        return Narration(render_template(facts), source="template")
+    except RuntimeError as exc:
+        return Narration(
+            render_template(facts), source="template", failure=type(exc).__name__
+        )
 
     rejected = unsupported_numbers(commentary, facts)
     if rejected:
         return Narration(
-            render_template(facts), source="template", rejected=tuple(sorted(rejected))
+            render_template(facts),
+            source="template",
+            rejected=tuple(sorted(rejected)),
+            model_commentary=commentary,
         )
-    return Narration(commentary, source="llm")
+    return Narration(commentary, source="llm", model_commentary=commentary)
 
 
 

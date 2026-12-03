@@ -12,7 +12,6 @@ from fastapi.testclient import TestClient
 
 from invoice_agent.api.app import create_app
 from invoice_agent.api.routes import reports
-from invoice_agent.llm.cache import LLMReplayMiss
 
 
 @pytest.fixture
@@ -29,35 +28,47 @@ def test_the_route_module_runs_no_sql_of_its_own():
         )
 
 
-@pytest.fixture
-def unreachable_model(monkeypatch):
-    """No test in this file may make a live API call.
+def test_no_gateway_call_happens_on_the_commentary_route(api, monkeypatch):
+    """ADR 0007 as a test: no model is called to render report commentary.
 
-    `tests/conftest.py` does NOT pin `LLM_MODE`, so on a developer machine with
-    keys in `.env` the route below would call a real provider during an ordinary
-    `make check`. M4-D shipped a gate that was making live calls while claiming
-    to replay; this fixture is why that cannot happen here.
+    This replaces a test that guarded nothing. Its first cut patched
+    `reports.LLMGateway` and asserted `source == "template"` — but once ADR 0007
+    made `render_template` the default, the route stopped constructing a gateway
+    at all and `source` became a hardcoded literal, so the patch target was
+    inert and the assertion was a tautology (review 2026-08-06). The import it
+    needed was kept alive by a `# noqa: F401`, which is what a vacuum looks like
+    from the outside.
+
+    Patching all three `LLMGateway` entry points and driving the REAL route is
+    the shape `tests/test_explain_flags.py` settled on for the same question.
     """
+    from invoice_agent.llm import gateway as gw
 
-    class _Unreachable:
-        def generate(self, *a, **kw):
-            raise LLMReplayMiss("no fixture in tests")
+    def _boom(*a, **k):
+        raise AssertionError("report commentary must not call an LLM (ADR 0007)")
 
-    monkeypatch.setattr(reports, "LLMGateway", lambda *a, **kw: _Unreachable())
+    monkeypatch.setattr(gw.LLMGateway, "generate", _boom)
+    monkeypatch.setattr(gw.LLMGateway, "generate_with_model", _boom)
+    monkeypatch.setattr(gw.LLMGateway, "generate_stream", _boom)
 
-
-def test_commentary_survives_an_unreachable_model(api, unreachable_model):
-    """The endpoint must degrade to the template, never to a 500.
-
-    The public demo runs `LLM_MODE=replay` against a fixture set recorded for a
-    fixed dataset; a visitor asking for an unrecorded period must still get a
-    report page (spec §8 risk 2)."""
     response = api.get("/reports/commentary", params={"period": "2026-08"})
     assert response.status_code == 200
     assert response.json()["source"] == "template"
 
 
-def test_commentary_returns_facts_beside_the_prose(api, unreachable_model):
+def test_the_commentary_route_imports_no_llm_gateway():
+    """Structural half, mirroring `test_explain_module_imports_no_llm_gateway`.
+
+    Behaviour alone only proves the gateway was not CALLED on this path; it
+    cannot prove there is no import sitting there waiting to be used. The
+    behavioural test above went green for a whole milestone precisely because
+    nobody checked the difference.
+    """
+    source = inspect.getsource(reports)
+    assert "LLMGateway" not in source
+
+
+def test_commentary_returns_facts_beside_the_prose(api):
     """`facts` ships with the prose on purpose: a reader can check the sentence
     against the numbers it was built from."""
     body = api.get("/reports/commentary", params={"period": "2026-08"}).json()
