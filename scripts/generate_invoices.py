@@ -429,7 +429,9 @@ def generate(*, count: int, seed: int, out: pathlib.Path) -> None:
         new_line = dataclasses.replace(
             line,
             amount=line.amount * multiplier,
-            unit_price=line.unit_price * multiplier,
+            unit_price=(
+                line.unit_price * multiplier if line.unit_price is not None else None
+            ),
             # Scale the LINE's VAT too. The header below is scaled in full
             # (subtotal / vat_total / total_amount), so leaving TThue at its
             # pre-outlier value keeps the header consistent while making the

@@ -104,8 +104,10 @@ ignore = ["E501"]
 
 [tool.mypy]
 python_version = "3.13"
-packages = ["invoice_agent"]
+files = ["src/invoice_agent", "scripts"]
 mypy_path = "src"
+explicit_package_bases = true
+namespace_packages = true
 warn_unused_configs = true
 warn_redundant_casts = true
 no_implicit_optional = true

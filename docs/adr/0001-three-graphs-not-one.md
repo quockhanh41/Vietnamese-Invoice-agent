@@ -22,3 +22,9 @@ Hệ thống được chia thành **ba đồ thị độc lập**:
 
 - **Bằng chứng**: Bổ sung `batch_id` vào `thread_id` (`enrich:{batch_id}:{invoice_id}`) đảm bảo tính độc lập tuyệt đối giữa các đợt chạy. Các thử nghiệm tại M4-D xác nhận `batch_graph` hoàn thành trọn vẹn và phân loại hoá đơn vào `auto` / `needs_approval` mà không bị nghẽn bởi bất kỳ luồng chờ duyệt nào.
 - **Hệ quả**: Giảm độ phức tạp của đồ thị, giúp mỗi component dễ kiểm thử (unit & integration) và tránh rò rỉ state.
+
+## Evidence, measured
+
+- **Batch execution is never blocked by pending human approvals** (`tests/test_batch_not_blocked_by_pending.py`, M5-B, `docs/notes/2026-08-01-m5b-approval-graph.md`): running the 30-invoice gate batch completes with **15 invoices auto-posted** and **12 approval threads parked** at `interrupt()`, asserting the independence relationship across graphs.
+- **Process-boundary HITL durability** (`tests/test_hitl_survives_restart.py`, retargeted onto the real `approval_graph` in M5-B): **10/10** across real `kill -9` (`SIGKILL`) and cold-process `Command(resume=...)` (`HITL_RUNS=10` in CI), verifying exact side-effect invariants — **1** journal entry, **1** audit grant row, and **1** decided approval.
+- **Per-run checkpoint isolation** (`thread_id_for(batch_id, invoice_id)` = `enrich:{batch_id}:{invoice_id}`): verified in M4-D replay tests so re-running an invoice in a new batch never replays stale checkpoint state from a prior batch.

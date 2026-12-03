@@ -22,3 +22,8 @@ Tuy nhiên, trong bài toán đối soát hoá đơn doanh nghiệp:
   - Đo đạc M4-C: Phản biện thứ hai từ LLM chỉ có độ chính xác 12.5%, làm tăng false positive và giảm chất lượng chung của hệ thống.
   - Đo đạc M4-D: Luồng thực thi cố định qua LangGraph với Send fan-out giúp 30 hoá đơn chạy qua lô mượt mà, đạt 100% tính lặp lại (reproducibility) và cách ly lỗi hoàn hảo.
 - **Hệ quả**: Tiết kiệm đáng kể latency và chi phí token, đảm bảo tính tuân thủ tuyệt đối quy trình kế toán, đồng thời dễ dàng kiểm thử và tạo replay test.
+
+## Evidence, measured
+
+- **Single-rater re-measurement deepened the negative result** (`docs/eval-report.md`, `docs/notes/2026-08-05-m6c-eval-report.md`): in M6-C, pinning the Classifier to `groq/llama-3.3-70b-versatile` (285/285 measured, **95.4%** accuracy vs. `keywords_vi` **57.9%**) and pinning the Auditor to a disjoint model family `groq/openai/gpt-oss-120b` (285/285 measured, 0 unmeasured) produced an Auditor override precision of **0.000 (95% CI 0.000–0.243, n=12, underpowered)** — worse than M4-C's 12.5% two-model mixture and far below the 0.60 target (0.50 net-harm threshold).
+- **Implication for orchestration**: the project's own multi-agent experiment argues empirically against adding a second LLM coordination layer (Supervisor) on top of a deterministic accounting pipeline; fixed Python control flow with explicit conditional edges delivers reproducible execution at zero coordination cost.

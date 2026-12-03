@@ -37,7 +37,7 @@ def run_one(
 
     source = corpus / pathlib.Path(entry["path"]).name
     twin = entry.get("pdf_path")
-    state = {
+    state: dict[str, Any] = {
         "invoice_id": invoice_id,
         "source_path": str(source),
         "pdf_path": str(corpus / pathlib.Path(twin).name) if twin else None,
