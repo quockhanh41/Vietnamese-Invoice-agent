@@ -1,0 +1,20 @@
+.git
+.github
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.superpowers
+.env
+.env.*
+uploads/
+corpus/
+docs/
+*.egg-info
+.DS_Store
+
+# Real vendor invoices carry PII/digital signatures and must NEVER enter the public Space image.
+tests/fixtures/real_samples
+tests/fixtures/real_samples*

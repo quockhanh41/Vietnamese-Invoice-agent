@@ -8,12 +8,24 @@ On-screen copy is Vietnamese: a Vietnamese accountant reads it, which CLAUDE.md
 puts on the product side of the authoring-language rule.
 """
 
+import pathlib
 import time
 from typing import Any
 
 import streamlit as st
 
+from invoice_agent.config import get_settings
 from invoice_agent.ui import client as api
+
+_SAMPLE_INVOICE_FILES = (
+    "INV-0001.xml",
+    "INV-0002.xml",
+    "INV-0003.xml",
+    "INV-0041.xml",
+    "INV-0101.xml",
+    "INV-0151.xml",
+)
+_CORPUS_DIR = pathlib.Path("corpus")
 
 PAGES = ["Tải lên hóa đơn", "Hàng chờ duyệt", "Chi tiết & quyết định", "Báo cáo"]
 
@@ -39,12 +51,37 @@ def _guard(call: Any, *args: Any, **kwargs: Any) -> Any:
 
 def page_upload() -> None:
     st.header("Tải lên hóa đơn")
+    st.warning(
+        "Chỉ sử dụng hóa đơn tổng hợp (synthetic); không tải lên hóa đơn có dữ liệu cá nhân thật."
+    )
+    if get_settings().llm_mode == "replay":
+        st.info(
+            "Chế độ demo (`LLM_MODE=replay`): hóa đơn mới tải lên vẫn được đọc XML và kiểm tra "
+            "số học/quy tắc deterministic, nhưng không thể phân loại bằng LLM nếu thiếu API key. "
+            "Hãy chọn các mẫu đã ghi replay bên dưới để chạy trọn vẹn pipeline."
+        )
+
     depts = _guard(api.departments) or []
     department = st.selectbox("Phòng ban (để trống thì không đối chiếu ngân sách)", ["—", *depts])
-    uploaded = st.file_uploader("Chọn file XML hoặc PDF", accept_multiple_files=True)
+    available_samples = [
+        name for name in _SAMPLE_INVOICE_FILES if (_CORPUS_DIR / name).is_file()
+    ]
+    selected_samples = (
+        st.multiselect(
+            "Chọn hóa đơn mẫu có sẵn fixture replay",
+            available_samples,
+        )
+        if available_samples
+        else []
+    )
+    uploaded = st.file_uploader("Hoặc chọn file XML/PDF tổng hợp", accept_multiple_files=True)
 
-    if st.button("Xử lý") and uploaded:
-        payload = [(f.name, f.getvalue()) for f in uploaded]
+    if st.button("Xử lý") and (uploaded or selected_samples):
+        payload: list[tuple[str, bytes]] = [
+            (name, (_CORPUS_DIR / name).read_bytes()) for name in selected_samples
+        ]
+        if uploaded:
+            payload.extend((f.name, f.getvalue()) for f in uploaded)
         started = _guard(
             api.upload_batch, payload, department=None if department == "—" else department
         )

@@ -1,0 +1,37 @@
+{
+  "target_n": 100,
+  "coverage_checked_total": 285,
+  "coverage_covered": 285,
+  "coverage_missed_ids": [],
+  "actual_n": 100,
+  "max_concurrency": 4,
+  "llm_mode": "replay",
+  "machine": {
+    "system": "Darwin",
+    "release": "27.0.0",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 12,
+    "python_version": "3.13.5"
+  },
+  "wall_clock_seconds": 3.164,
+  "throughput_invoices_per_sec": 31.6,
+  "per_invoice_ms": {
+    "min": 10.77,
+    "p50": 24.3,
+    "p95": 33.2,
+    "max": 1267.76,
+    "mean": 73.97
+  },
+  "counts": {
+    "enriched": 100,
+    "failed": 0,
+    "persisted": 91,
+    "auto": 3,
+    "needs_approval": 97,
+    "posted": 3,
+    "opened": 88,
+    "unopened": 9,
+    "raised_flags": 90
+  }
+}
