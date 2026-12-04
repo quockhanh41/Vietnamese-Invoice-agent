@@ -26,12 +26,7 @@ _HUNDRED = Decimal("100")
 
 # Non-metric numbers genuinely required by README prose/commands, each with its reason.
 ALLOWLIST: dict[str, str] = {
-    "1": "Numbered safety item, 1 gated MCP write tool, and ADR 0001",
-    "3": "Three LangGraph graphs, three safety layers, and ADR 0003",
-    "4": "ADR 0004 and roadmap §4 exclusion section reference",
-    "5": "Five non-LLM enrichment nodes (5/8) and five MCP resources",
-    "6": "ADR 0006 (Streamlit instead of Next.js)",
-    "7": "Seven Phase-5 skills, seven MCP read tools, and ADR 0007",
+    "3": "Three safety layers (EN/VI prose)",
     "17": "Postgres 17 container image in docker-compose.yml",
     "42": "Deterministic synthetic corpus seed (make generate)",
     "1450": "Vietnamese e-invoice XML standard QĐ-1450",
