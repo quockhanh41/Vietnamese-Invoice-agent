@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trợ lý Hóa đơn — Kế toán TT133 AI Agent</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar" aria-label="Thanh điều hướng chính">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 3h16v18l-3-2-2 2-3-2-3 2-2-2-3 2V3z" />
+              <path d="M8 8h8" />
+              <path d="M8 12h8" />
+              <path d="M8 16h5" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">Trợ lý Hóa đơn</div>
+            <div class="brand-subtitle">Kế toán TT133 · AI Agent</div>
+          </div>
+        </div>
+
+        <div id="status-pill" class="status-pill status-loading">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-pill-text">Đang kiểm tra kết nối…</span>
+        </div>
+
+        <nav aria-label="Quy trình xử lý">
+          <div class="nav-label">Quy trình làm việc</div>
+          <ul class="nav-list">
+            <li>
+              <button type="button" class="nav-item is-active" data-view="upload">
+                <span class="nav-step">1</span>
+                <span class="nav-title">Tải lên hóa đơn</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-view="queue">
+                <span class="nav-step">2</span>
+                <span class="nav-title">Hàng chờ duyệt</span>
+                <span id="pending-badge" class="nav-badge" hidden>0</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-view="detail">
+                <span class="nav-step">3</span>
+                <span class="nav-title">Chi tiết &amp; quyết định</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-view="reports">
+                <span class="nav-step">4</span>
+                <span class="nav-title">Báo cáo &amp; ngân sách</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="guide-card">
+          <div class="guide-title">Hướng dẫn nhanh (4 bước)</div>
+          <ol class="guide-steps">
+            <li><strong>Tải lên:</strong> chọn phòng ban và file XML/PDF.</li>
+            <li><strong>Hàng chờ:</strong> hóa đơn có cảnh báo sẽ dừng tại đây; hóa đơn sạch tự hạch toán.</li>
+            <li><strong>Duyệt:</strong> xem giải thích cờ và bấm Duyệt hoặc Từ chối.</li>
+            <li><strong>Báo cáo:</strong> theo dõi ngân sách và chi phí AI theo kỳ.</li>
+          </ol>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <button
+            type="button"
+            id="menu-toggle"
+            class="menu-toggle"
+            aria-label="Mở menu"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+            </svg>
+          </button>
+          <div class="topbar-title" id="topbar-title">1. Tải lên hóa đơn</div>
+          <div class="topbar-actions">
+            <button type="button" id="refresh-all-btn" class="btn btn-ghost btn-sm">Làm mới dữ liệu</button>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <!-- View 1: Upload -->
+          <section id="view-upload" class="view-section">
+            <div class="page-header">
+              <div>
+                <h1>1. Tải lên hóa đơn</h1>
+                <p class="page-desc">
+                  Hệ thống tự đọc XML/PDF, đối chiếu số học, phân loại tài khoản TT133 và kiểm tra ngân sách phòng ban.
+                </p>
+              </div>
+            </div>
+
+            <div class="stepper" aria-label="Các bước xử lý tự động">
+              <div class="stepper-item">
+                <span class="stepper-num">1</span>
+                <div>
+                  <div class="stepper-title">Trích xuất &amp; Kiểm tra</div>
+                  <div class="stepper-sub">QĐ-1450 XML hoặc PDF Vision AI</div>
+                </div>
+              </div>
+              <div class="stepper-item">
+                <span class="stepper-num">2</span>
+                <div>
+                  <div class="stepper-title">Phân loại &amp; Ngân sách</div>
+                  <div class="stepper-sub">Tài khoản TT133 + đối chiếu lũy kế</div>
+                </div>
+              </div>
+              <div class="stepper-item">
+                <span class="stepper-num">3</span>
+                <div>
+                  <div class="stepper-title">Hạch toán hoặc Chờ duyệt</div>
+                  <div class="stepper-sub">Hóa đơn sạch tự ghi sổ; có cờ thì tạm dừng</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="mode-banner" class="alert alert-info"></div>
+            <div class="alert alert-warn">
+              <strong>Lưu ý bảo mật dữ liệu:</strong> Đây là bản demo công khai — chỉ sử dụng hóa đơn tổng hợp (synthetic), không tải lên hóa đơn chứa thông tin cá nhân hoặc bí mật kinh doanh thật.
+            </div>
+
+            <div class="upload-grid">
+              <div class="card">
+                <h2 class="card-title">Tải lên file XML hoặc PDF</h2>
+                <form id="upload-form" class="stack-md">
+                  <div class="field">
+                    <label for="upload-dept">Phòng ban chi tiêu (tùy chọn)</label>
+                    <select id="upload-dept" class="control">
+                      <option value="">— Để trống (không đối chiếu ngân sách) —</option>
+                    </select>
+                    <p class="field-hint">Chọn phòng ban giúp hệ thống trừ đúng ngân sách tháng của hóa đơn.</p>
+                  </div>
+
+                  <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả file hóa đơn XML hoặc PDF">
+                    <input id="file-input" type="file" multiple accept=".xml,.pdf" hidden />
+                    <div class="dropzone-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="32" height="32">
+                        <path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" />
+                      </svg>
+                    </div>
+                    <div class="dropzone-text">Kéo thả file <strong>.xml</strong> hoặc <strong>.pdf</strong> vào đây</div>
+                    <div class="dropzone-sub">hoặc bấm để chọn nhiều file từ máy</div>
+                  </div>
+
+                  <div id="selected-files-wrap" hidden>
+                    <div class="field-label-row">
+                      <span class="label-inline">File đã chọn</span>
+                      <button type="button" id="clear-files-btn" class="link-btn">Xóa hết</button>
+                    </div>
+                    <ul id="selected-files-list" class="file-chip-list"></ul>
+                  </div>
+
+                  <div class="actions-row">
+                    <button type="submit" id="submit-upload-btn" class="btn btn-primary" disabled>
+                      Xử lý hóa đơn
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="card">
+                <h2 class="card-title">Dùng nhanh hóa đơn mẫu (Synthetic Corpus)</h2>
+                <p class="card-desc">
+                  Chọn 1 hoặc nhiều hóa đơn XML có sẵn trong kho mẫu để kiểm thử toàn bộ luồng AI và ngân sách tháng <code>2026-07</code>.
+                </p>
+                <div id="sample-chips" class="chip-grid" role="group" aria-label="Chọn hóa đơn mẫu"></div>
+                <div class="actions-row" style="margin-top: 1rem;">
+                  <button type="button" id="run-samples-btn" class="btn btn-secondary" disabled>
+                    Chạy hóa đơn mẫu đã chọn
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="batch-progress-card" class="card" hidden>
+              <div class="progress-header">
+                <div>
+                  <h2 class="card-title" id="batch-progress-title">Đang xử lý lô hóa đơn…</h2>
+                  <p class="card-desc" id="batch-progress-meta"></p>
+                </div>
+                <span id="batch-status-badge" class="badge badge-info">running</span>
+              </div>
+              <div class="progress-bar-track" aria-hidden="true">
+                <div id="batch-progress-fill" class="progress-bar-fill is-indeterminate"></div>
+              </div>
+              <div id="batch-kpi-grid" class="kpi-grid" hidden></div>
+              <div id="batch-cta-box" class="cta-box" hidden></div>
+            </div>
+          </section>
+
+          <!-- View 2: Queue -->
+          <section id="view-queue" class="view-section" hidden>
+            <div class="page-header">
+              <div>
+                <h1>2. Hàng chờ duyệt</h1>
+                <p class="page-desc">
+                  Chỉ những hóa đơn có cảnh báo kiểm tra, vượt ngân sách hoặc nhà cung cấp mới mới cần con người phê duyệt trước khi ghi sổ.
+                </p>
+              </div>
+              <button type="button" id="queue-refresh-btn" class="btn btn-secondary">Tải lại danh sách</button>
+            </div>
+
+            <div id="queue-kpi-grid" class="kpi-grid"></div>
+
+            <div class="card">
+              <div class="filter-bar">
+                <div class="search-wrap">
+                  <label for="queue-search" class="sr-only">Tìm kiếm hóa đơn chờ duyệt</label>
+                  <input
+                    id="queue-search"
+                    type="search"
+                    class="control"
+                    placeholder="Tìm theo số HĐ, tên file, nhà cung cấp, nội dung hàng…"
+                  />
+                </div>
+                <div id="queue-dept-pills" class="pill-group" role="group" aria-label="Lọc theo phòng ban"></div>
+              </div>
+
+              <div id="queue-empty" class="empty-state" hidden>
+                <div class="empty-title">Hiện không có hóa đơn nào đang chờ duyệt</div>
+                <p class="empty-desc">Bạn có thể tải lên hóa đơn mới hoặc chạy bộ mẫu ở tab 1 để kiểm thử quy trình duyệt.</p>
+                <button type="button" id="queue-go-upload" class="btn btn-primary">Tải lên hóa đơn mới</button>
+              </div>
+
+              <div id="queue-table-wrapper" class="table-wrapper" tabindex="0" role="region" aria-labelledby="queue-table-caption">
+                <table class="data-table">
+                  <caption id="queue-table-caption" class="sr-only">Danh sách hóa đơn đang chờ duyệt</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Hóa đơn &amp; File</th>
+                      <th scope="col">Nhà cung cấp</th>
+                      <th scope="col">Nội dung chính</th>
+                      <th scope="col" class="num-col">Tổng tiền</th>
+                      <th scope="col">Ngày &amp; Phòng ban</th>
+                      <th scope="col">Cảnh báo</th>
+                      <th scope="col">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="queue-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- View 3: Detail & Decision -->
+          <section id="view-detail" class="view-section" hidden>
+            <div class="page-header">
+              <div>
+                <h1>3. Chi tiết &amp; quyết định</h1>
+                <p class="page-desc">
+                  Kiểm tra dòng hàng và giải thích cảnh báo bằng tiếng Việt trước khi xác nhận Duyệt (ghi bút toán kế toán) hoặc Từ chối.
+                </p>
+              </div>
+            </div>
+
+            <div class="card selector-card">
+              <div class="selector-grid">
+                <div class="field">
+                  <label for="detail-select">Chọn hóa đơn đang chờ duyệt</label>
+                  <select id="detail-select" class="control"></select>
+                </div>
+                <div class="field">
+                  <label for="detail-manual-id">Hoặc tra cứu theo mã invoice_id</label>
+                  <div class="inline-input-group">
+                    <input id="detail-manual-id" type="text" class="control" placeholder="Dán UUID invoice_id…" />
+                    <button type="button" id="detail-load-manual-btn" class="btn btn-secondary">Tải</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="detail-empty" class="card empty-state" hidden>
+              <div class="empty-title">Chưa có hóa đơn nào được chọn</div>
+              <p class="empty-desc">Chọn một hóa đơn từ Hàng chờ duyệt hoặc nhập mã invoice_id để xem chi tiết.</p>
+              <button type="button" id="detail-empty-go-queue" class="btn btn-primary">Mở Hàng chờ duyệt</button>
+            </div>
+
+            <div id="detail-layout" class="detail-split" hidden>
+              <div class="detail-main stack-lg">
+                <div id="detail-decided-banner" class="alert alert-warn" hidden></div>
+
+                <div id="detail-kpi-grid" class="kpi-grid"></div>
+
+                <div class="card">
+                  <h2 class="card-title">Thông tin chứng từ</h2>
+                  <dl id="detail-meta-grid" class="meta-grid"></dl>
+                </div>
+
+                <div class="card">
+                  <h2 class="card-title">Chi tiết hàng hóa / dịch vụ</h2>
+                  <div id="detail-lines-empty" class="empty-inline" hidden>Không có dữ liệu dòng hàng chi tiết.</div>
+                  <div id="detail-lines-wrapper" class="table-wrapper" tabindex="0" role="region" aria-labelledby="detail-lines-caption">
+                    <table class="data-table">
+                      <caption id="detail-lines-caption" class="sr-only">Chi tiết dòng hàng trên hóa đơn</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Mô tả hàng hóa / dịch vụ</th>
+                          <th scope="col">ĐVT</th>
+                          <th scope="col" class="num-col">SL</th>
+                          <th scope="col" class="num-col">Đơn giá</th>
+                          <th scope="col" class="num-col">Thành tiền</th>
+                        </tr>
+                      </thead>
+                      <tbody id="detail-lines-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <h2 class="card-title">Cảnh báo &amp; lý do cần duyệt</h2>
+                  <div id="detail-flags-list" class="flag-list"></div>
+                </div>
+
+                <div id="detail-suggestions-card" class="card" hidden>
+                  <h2 class="card-title">Gợi ý từ lịch sử duyệt trước</h2>
+                  <div id="detail-suggestions-list" class="stack-sm"></div>
+                </div>
+
+                <details class="card tech-details">
+                  <summary>Xem dữ liệu JSON kỹ thuật (Audit Snapshot)</summary>
+                  <pre id="detail-json-pre" class="json-pre"></pre>
+                </details>
+              </div>
+
+              <aside class="detail-sidebar">
+                <div class="card sticky-panel">
+                  <h2 class="card-title">Ra quyết định phê duyệt</h2>
+                  <form id="decision-form" class="stack-md">
+                    <fieldset class="decision-fieldset">
+                      <legend class="label-inline">Chọn quyết định</legend>
+                      <label class="radio-card">
+                        <input type="radio" name="decision" value="approved" checked />
+                        <div>
+                          <div class="radio-title">Duyệt (ghi bút toán kế toán)</div>
+                          <div class="radio-desc">Tạo bút toán cân đối Nợ/Có và chuyển trạng thái posted.</div>
+                        </div>
+                      </label>
+                      <label class="radio-card">
+                        <input type="radio" name="decision" value="rejected" />
+                        <div>
+                          <div class="radio-title">Từ chối</div>
+                          <div class="radio-desc">Đóng cờ, từ chối thanh toán và không ghi sổ kế toán.</div>
+                        </div>
+                      </label>
+                      <label class="radio-card">
+                        <input type="radio" name="decision" value="edited" />
+                        <div>
+                          <div class="radio-title">Duyệt có điều chỉnh</div>
+                          <div class="radio-desc">Xác nhận duyệt kèm ghi chú hiệu chỉnh cho kế toán.</div>
+                        </div>
+                      </label>
+                    </fieldset>
+
+                    <div class="field">
+                      <label for="decided-by">Người duyệt (bắt buộc)</label>
+                      <input id="decided-by" type="text" class="control" placeholder="VD: Nguyen Van A (HR)" required />
+                    </div>
+
+                    <div class="field">
+                      <label for="decision-reason">Lý do / ghi chú cho kế toán</label>
+                      <textarea id="decision-reason" class="control" rows="3" placeholder="Nhập lý do duyệt hoặc từ chối…"></textarea>
+                    </div>
+
+                    <button type="submit" id="submit-decision-btn" class="btn btn-primary btn-block">
+                      Gửi quyết định
+                    </button>
+                  </form>
+
+                  <div id="decision-result-box" class="alert alert-success" hidden></div>
+
+                  <div class="panel-footer-links">
+                    <button type="button" id="detail-back-queue" class="btn btn-ghost btn-sm">← Hàng chờ duyệt</button>
+                    <button type="button" id="detail-go-reports" class="btn btn-ghost btn-sm">Xem Báo cáo →</button>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- View 4: Reports -->
+          <section id="view-reports" class="view-section" hidden>
+            <div class="page-header">
+              <div>
+                <h1>4. Báo cáo &amp; ngân sách</h1>
+                <p class="page-desc">
+                  Tổng hợp tiêu dùng ngân sách theo kỳ hóa đơn, phân bố cảnh báo, tỷ lệ tự động hạch toán và chi phí AI.
+                </p>
+              </div>
+              <form id="report-period-form" class="period-bar">
+                <label for="report-period-input" class="sr-only">Kỳ kế toán YYYY-MM</label>
+                <input id="report-period-input" type="text" class="control period-input" value="2026-07" pattern="\d{4}-\d{2}" />
+                <button type="submit" class="btn btn-primary">Xem kỳ</button>
+              </form>
+            </div>
+
+            <div class="period-chips-row" id="report-period-chips"></div>
+
+            <div id="report-commentary-card" class="card commentary-card">
+              <div class="commentary-head">
+                <span class="badge badge-info" id="report-commentary-source">template</span>
+                <span class="commentary-period" id="report-commentary-period"></span>
+              </div>
+              <p id="report-commentary-summary" class="commentary-summary"></p>
+              <ul id="report-commentary-list" class="commentary-list"></ul>
+            </div>
+
+            <div id="report-kpi-grid" class="kpi-grid"></div>
+
+            <div class="report-grid">
+              <div class="card">
+                <h2 class="card-title">Tiêu dùng ngân sách phòng ban</h2>
+                <div id="budget-bars" class="budget-bars"></div>
+                <div id="budget-chart-wrap" class="svg-chart-wrap"></div>
+                <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="budget-table-caption">
+                  <table class="data-table">
+                    <caption id="budget-table-caption" class="sr-only">Bảng ngân sách phòng ban</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Phòng ban</th>
+                        <th scope="col" class="num-col">Hạn mức</th>
+                        <th scope="col" class="num-col">Đã dùng</th>
+                        <th scope="col" class="num-col">Còn lại</th>
+                        <th scope="col" class="num-col">Tỷ lệ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="budget-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <h2 class="card-title">Thống kê cảnh báo theo mã</h2>
+                <div id="flag-chart-wrap" class="svg-chart-wrap"></div>
+                <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="flag-table-caption">
+                  <table class="data-table">
+                    <caption id="flag-table-caption" class="sr-only">Bảng thống kê mã cảnh báo</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Mã cảnh báo</th>
+                        <th scope="col">Mức độ</th>
+                        <th scope="col" class="num-col">Đang mở</th>
+                        <th scope="col" class="num-col">Tổng</th>
+                      </tr>
+                    </thead>
+                    <tbody id="flag-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="report-grid">
+              <div class="card">
+                <h2 class="card-title">Hạch toán tự động vs người duyệt</h2>
+                <div id="posting-bars" class="budget-bars"></div>
+              </div>
+
+              <div class="card">
+                <h2 class="card-title">Chi phí &amp; hiệu năng LLM</h2>
+                <dl id="cost-meta-grid" class="meta-grid"></dl>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  </body>
+</html>

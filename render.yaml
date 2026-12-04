@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: vietnamese-invoice-agent
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: WEB_UI
+        value: fastapi
+      - key: LLM_MODE
+        value: live
+      - key: LLM_MODEL_CHAIN
+        value: groq/qwen/qwen3.8-27b
+      - key: AUDITOR_MODEL_CHAIN
+        value: groq/openai/gpt-oss-120b
+      - key: VISION_MODEL_CHAIN
+        value: gemini/gemini-3.1-flash-lite,gemini/gemini-3-flash-preview
+      - key: LANGFUSE_TRACING_ENABLED
+        value: "false"
+      - key: MCP_ALLOW_APPROVALS
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: RUNTIME_DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

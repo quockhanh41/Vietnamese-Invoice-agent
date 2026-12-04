@@ -10,11 +10,17 @@ invisible under replay; a broad handler here is the same mistake with a
 friendlier status code. Routes raise `HTTPException` at the call site instead.
 """
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+import pathlib
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from invoice_agent.api.routes import health
 from invoice_agent.tools.guards import GuardDenied
+
+STATIC_DIR = pathlib.Path(__file__).resolve().parent / "static"
 
 
 def install_error_handlers(app: FastAPI) -> None:
@@ -27,12 +33,28 @@ def install_error_handlers(app: FastAPI) -> None:
         return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 
+def install_security_headers(app: FastAPI) -> None:
+    @app.middleware("http")
+    async def _security_headers(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault(
+            "Permissions-Policy", "camera=(), geolocation=(), microphone=()"
+        )
+        return response
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="Vietnamese Invoice & Expense Agent",
         version="0.1.0",
     )
     install_error_handlers(app)
+    install_security_headers(app)
     app.include_router(health.router)
 
     from invoice_agent.api.routes import approvals, batches, invoices, reports
@@ -41,6 +63,17 @@ def create_app() -> FastAPI:
     app.include_router(reports.router)
     app.include_router(approvals.router)
     app.include_router(batches.router)
+
+    if STATIC_DIR.is_dir():
+        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def index() -> FileResponse:
+        target = STATIC_DIR / "index.html"
+        if not target.is_file():
+            raise HTTPException(status_code=404, detail="web UI not built")
+        return FileResponse(target, media_type="text/html; charset=utf-8")
+
     return app
 
 
