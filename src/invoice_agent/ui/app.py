@@ -102,6 +102,13 @@ def _format_vnd(value: Any) -> str:
     return f"{num:,.2f} đ"
 
 
+def _format_department(dept: Any, flag_codes: Any) -> str:
+    codes = {str(c) for c in (flag_codes or [])}
+    if "BUDGET_UNRECONCILED" in codes:
+        return f"{dept} (AI gợi ý)" if dept else "Chưa chọn"
+    return str(dept) if dept else "—"
+
+
 def _invoice_label(row: dict[str, Any]) -> str:
     """Human-recognizable label for dropdowns on Tabs 2 and 3."""
     parts: list[str] = []
@@ -115,8 +122,9 @@ def _invoice_label(row: dict[str, Any]) -> str:
         parts.append(f"MST {row['seller_tax_code']}")
     if row.get("total_amount") not in (None, ""):
         parts.append(_format_vnd(row["total_amount"]))
-    if row.get("department"):
-        parts.append(f"[{row['department']}]")
+    flag_codes = row.get("flag_codes") or []
+    if row.get("department") or "BUDGET_UNRECONCILED" in flag_codes:
+        parts.append(f"[{_format_department(row.get('department'), flag_codes)}]")
     if row.get("first_item"):
         desc = str(row["first_item"])
         parts.append(desc if len(desc) <= 45 else f"{desc[:42]}…")
@@ -296,7 +304,7 @@ def page_queue(pending_rows: list[dict[str, Any]] | None = None) -> None:
             "Nội dung chính": r.get("first_item") or "—",
             "Tổng tiền": _format_vnd(r.get("total_amount")),
             "Ngày HĐ": r.get("issue_date") or "—",
-            "Phòng ban": r.get("department") or "—",
+            "Phòng ban": _format_department(r.get("department"), r.get("flag_codes")),
             "Cảnh báo": ", ".join(r.get("flag_codes") or []) or "—",
             "Mã hệ thống": r.get("invoice_id") or "—",
         }
@@ -323,7 +331,9 @@ def page_queue(pending_rows: list[dict[str, Any]] | None = None) -> None:
         )
 
 
-def _render_invoice_summary(invoice: dict[str, Any]) -> None:
+def _render_invoice_summary(
+    invoice: dict[str, Any], *, flag_codes: list[str] | None = None
+) -> None:
     c1, c2, c3 = st.columns(3)
     c1.metric("Số hóa đơn", str(invoice.get("invoice_number") or "—"))
     c2.metric("Tổng thanh toán", _format_vnd(invoice.get("total_amount")))
@@ -337,7 +347,7 @@ def _render_invoice_summary(invoice: dict[str, Any]) -> None:
     c6.write(f"**MST người bán:** `{invoice.get('seller_tax_code') or '—'}`")
 
     c7, c8, c9 = st.columns(3)
-    c7.write(f"**Phòng ban:** `{invoice.get('department') or '—'}`")
+    c7.write(f"**Phòng ban:** `{_format_department(invoice.get('department'), flag_codes)}`")
     c8.write(f"**Danh mục chi phí:** `{invoice.get('category') or '—'}`")
     c9.write(f"**Ký hiệu:** `{invoice.get('invoice_series') or '—'}`")
 
@@ -402,12 +412,13 @@ def page_detail(pending_rows: list[dict[str, Any]] | None = None) -> None:
 
     payload = detail.get("interrupt_payload") or {}
     invoice = payload.get("invoice") or {}
+    flags = payload.get("flags") or []
+    flag_codes = [str(f.get("code")) for f in flags if isinstance(f, dict) and f.get("code")]
     st.subheader("Tóm tắt hóa đơn")
-    _render_invoice_summary(invoice)
+    _render_invoice_summary(invoice, flag_codes=flag_codes)
     with st.expander("Xem dữ liệu JSON kỹ thuật"):
         st.json(invoice)
 
-    flags = payload.get("flags") or []
     st.subheader("Cảnh báo & lý do cần duyệt")
     if not flags:
         st.write("Không có cảnh báo chi tiết.")

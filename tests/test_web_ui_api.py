@@ -53,6 +53,8 @@ def test_web_ui_js_avoids_dangerous_dom_sinks() -> None:
     source = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
     for sink in ("innerHTML", "outerHTML", "document.write", "eval("):
         assert sink not in source, f"app.js must not use dangerous sink {sink!r}"
+    assert "BUDGET_UNRECONCILED" in source
+    assert "AI gợi ý" in source
 
 
 def test_render_blueprint_matches_free_tier_requirements() -> None:

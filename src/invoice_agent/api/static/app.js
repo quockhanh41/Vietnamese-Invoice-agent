@@ -120,6 +120,14 @@
     return "badge badge-info";
   }
 
+  function formatDepartment(dept, flagCodes) {
+    const codes = Array.isArray(flagCodes) ? flagCodes : [];
+    if (codes.includes("BUDGET_UNRECONCILED")) {
+      return dept ? `${dept} (AI gợi ý)` : "Chưa chọn";
+    }
+    return dept || "—";
+  }
+
   function invoiceLabel(row) {
     const parts = [];
     if (row.file_name) parts.push(String(row.file_name));
@@ -129,7 +137,9 @@
     if (row.total_amount !== null && row.total_amount !== undefined && row.total_amount !== "") {
       parts.push(formatVnd(row.total_amount));
     }
-    if (row.department) parts.push(`[${row.department}]`);
+    if (row.department || (row.flag_codes || []).includes("BUDGET_UNRECONCILED")) {
+      parts.push(`[${formatDepartment(row.department, row.flag_codes)}]`);
+    }
     if (row.first_item) {
       const desc = String(row.first_item);
       parts.push(desc.length <= 42 ? desc : `${desc.slice(0, 39)}…`);
@@ -602,7 +612,7 @@
         el("td", { dataset: { label: "Nội dung chính" }, text: row.first_item || "—" }),
         el("td", { class: "num-col", dataset: { label: "Tổng tiền" }, text: formatVnd(row.total_amount) }),
         el("td", { dataset: { label: "Ngày & Phòng ban" } }, [
-          el("div", { class: "cell-primary", text: row.department || "—" }),
+          el("div", { class: "cell-primary", text: formatDepartment(row.department, row.flag_codes) }),
           el("div", { class: "cell-secondary", text: row.issue_date || "—" }),
         ]),
         el("td", { dataset: { label: "Cảnh báo" } }, [
@@ -701,11 +711,12 @@
     const fileName = sourcePath ? sourcePath.split(/[\\/]/).pop() : "—";
     const metaGrid = document.getElementById("detail-meta-grid");
     clearNode(metaGrid);
+    const flagCodes = flags.map((f) => f && f.code).filter(Boolean);
     const metaFields = [
       ["Tên file", fileName],
       ["Nhà cung cấp", invoice.seller_name || "—"],
       ["MST người bán", invoice.seller_tax_code || "—"],
-      ["Phòng ban", invoice.department || "—"],
+      ["Phòng ban", formatDepartment(invoice.department, flagCodes)],
       ["Danh mục TT133", invoice.category || "—"],
       ["Ký hiệu", invoice.invoice_series || "—"],
       ["Mã hệ thống", detail.invoice_id || "—"],

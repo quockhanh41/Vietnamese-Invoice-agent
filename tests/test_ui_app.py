@@ -122,7 +122,7 @@ def test_queue_page_has_one_click_review_button(monkeypatch):
                 "total_amount": "90000",
                 "department": "MKT",
                 "first_item": "Goi luyen noi",
-                "flag_codes": ["NEW_VENDOR"],
+                "flag_codes": ["NEW_VENDOR", "BUDGET_UNRECONCILED"],
             }
         ],
     )
@@ -136,6 +136,7 @@ def test_queue_page_has_one_click_review_button(monkeypatch):
     assert "hoa-don-86194.pdf" in formatted
     assert "CONG TY TEST" in formatted
     assert "90.000 đ" in formatted
+    assert "MKT (AI gợi ý)" in formatted
 
 
 def test_detail_page_renders_human_summary_and_vietnamese_flag_meaning(monkeypatch):
