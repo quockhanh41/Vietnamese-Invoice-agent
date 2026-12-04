@@ -4,7 +4,13 @@ An accounting-grade agentic pipeline for Vietnamese e-invoices (QĐ-1450 XML / P
 
 ## Live demo
 
-**PENDING (M8-C)** — public Hugging Face Spaces (Docker) + Neon Postgres demo running in `LLM_MODE=replay` will be linked here once deployed. Run locally today via `make demo` (see [Run it](#run-it)).
+**Live Web App:** **https://vietnamese-invoice-agent.onrender.com/** — deployed on Render Free Docker + Neon PostgreSQL (`LLM_MODE=live`) serving the built-in FastAPI web UI. *(Render's free instance spins down when idle, so the first request after inactivity may take a brief cold-start wake-up; see [deployment guide](docs/deploy-render.md) or [Run it](#run-it) locally.)*
+
+### Web UI Preview
+
+| Approval Queue (Hàng chờ duyệt) | Invoice Detail & HITL Decision (Chi tiết & quyết định) |
+|---|---|
+| ![Approval queue with Vietnamese flags and budget alerts](docs/screenshots/approval-queue.png) | ![Invoice detail, line items, Vietnamese flag explanations, and HITL decision panel](docs/screenshots/approval-detail.png) |
 
 ## The safety property, three layers
 
@@ -67,17 +73,20 @@ make dev          # Postgres 17 + pgvector, migrations, reference seed
 make generate     # deterministic 300-invoice synthetic corpus (seed 42)
 make check        # ruff + mypy (src + scripts) + pytest
 make eval         # regenerate docs/eval-report.md
+make api          # FastAPI + built-in Web UI (served at /)
 make demo         # FastAPI + Streamlit UI (set LLM_MODE=replay for keyless demo)
 ```
 
 ## Deliberately not built
 
 - **Supervisor agent** — accounting pipeline order is a business invariant, and empirical Auditor results argue against another LLM coordination layer ([ADR 0003](docs/adr/0003-no-supervisor-agent.md)).
-- **Next.js UI** — stopped before its time-box; Streamlit HTTP-only client meets the demo requirement ([ADR 0006](docs/adr/0006-no-nextjs-streamlit-is-the-ui.md)).
+- **Next.js UI** — stopped before its time-box; a zero-dependency built-in FastAPI web UI (public deployment) and a Streamlit HTTP-only client meet the demo requirement ([ADR 0006](docs/adr/0006-no-nextjs-streamlit-is-the-ui.md)).
 - **LLM report commentary as default** — template baseline beats LLM on fidelity and coverage ([ADR 0007](docs/adr/0007-template-not-llm-for-report-commentary.md)).
 - **Redis, Qdrant / pgvector, custom OCR, auth/RBAC/multi-tenant, real ERP API integration** — intentionally excluded in [roadmap §4](docs/Plan_Project_F_2026-07-25.md).
 
 ## Tiếng Việt
+
+**Demo trực tuyến**: **https://vietnamese-invoice-agent.onrender.com/** *(Render + Neon PostgreSQL, hỗ trợ tải lên trực tiếp hóa đơn XML QĐ-1450 và PDF)*.
 
 **Giới thiệu ngắn**: Hệ thống xử lý hóa đơn điện tử Việt Nam theo chuẩn QĐ-1450 (XML + fallback PDF bằng Vision): trích xuất & kiểm tra số học deterministic → phân loại tài khoản TT133 → đối chiếu ngân sách tuần tự → duyệt HITL lưu checkpoint Postgres → ghi bút toán cân đối Nợ/Có.
 
