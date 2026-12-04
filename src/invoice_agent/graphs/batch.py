@@ -110,12 +110,19 @@ def enrich_one(task: dict[str, Any], *, graph: Any) -> dict[str, Any]:
     # fact to carry, not a value to invent — the serial join skips an invoice it
     # cannot route rather than reconciling it against somebody else's budget.
     dept = task.get("department") or getattr(extracted, "department", None)
+    strategy = result.get("strategy")
+    if strategy == "vision" or task["source_type"] == "pdf":
+        persisted_source_type = "pdf_vision"
+    elif strategy == "manual":
+        persisted_source_type = "manual"
+    else:
+        persisted_source_type = task["source_type"]
     return {
         "enriched": [
             {
                 "invoice_id": task["invoice_id"],
                 "source_path": task["source_path"],
-                "source_type": task["source_type"],
+                "source_type": persisted_source_type,
                 "department": dept,
                 "extracted": extracted,
                 "findings": result.get("findings", []),
@@ -217,11 +224,12 @@ def _join(conn: Any, state: BatchState) -> dict[str, Any]:
             continue
         vendors.ensure_vendor(conn, inv.seller_tax_code, inv.seller_name)
         cls = e.get("classification")
+        source_type = "pdf_vision" if e["source_type"] == "pdf" else e["source_type"]
         db_id = invoices.insert_with_lines(
             conn,
             inv,
             batch_id=batch_uuid,
-            source_type=e["source_type"],
+            source_type=source_type,
             source_path=e["source_path"],
             category=getattr(cls, "category", None),
             department=e.get("department") or getattr(cls, "department", None),

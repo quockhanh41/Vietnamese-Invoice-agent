@@ -14,7 +14,7 @@ echo "[entrypoint] Seeding reference data..."
 .venv/bin/python -m scripts.seed_reference
 
 echo "[entrypoint] Seeding demo dataset if empty..."
-.venv/bin/python -m scripts.seed_demo
+env -u LLM_MODEL_CHAIN -u AUDITOR_MODEL_CHAIN -u VISION_MODEL_CHAIN LLM_MODE=replay .venv/bin/python -m scripts.seed_demo
 
 echo "[entrypoint] Starting FastAPI on 127.0.0.1:8000..."
 .venv/bin/uvicorn invoice_agent.api.app:app --host 127.0.0.1 --port 8000 &

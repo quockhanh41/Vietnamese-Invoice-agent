@@ -370,3 +370,73 @@ def test_an_invoice_that_never_persisted_gets_no_thread(committed_rows):
     assert result["unopened"] == [{"invoice_id": "INV-GHOST", "reason": "not persisted"}]
 
 
+def test_pdf_vision_invoice_persists_with_pdf_vision_source_type(committed_rows):
+    """A PDF task (`source_type='pdf'`) enriched via vision must persist with
+    `source_type='pdf_vision'` rather than tripping `ck_invoices_source_type`.
+    Caught 2026-12-04 on the first live PDF upload; replay missed it because
+    the gate batch's PDFs were broken files that landed in `manual_queue`."""
+    import uuid
+    from types import SimpleNamespace
+
+    from sqlalchemy import select
+
+    from invoice_agent.db import models
+    from invoice_agent.db.engine import get_owner_engine
+    from invoice_agent.extraction.xml_parser import parse_invoice_xml
+
+    data = parse_invoice_xml(
+        pathlib.Path("tests/fixtures/real_samples/viettelpost_gtgt_2.1.0.xml").read_bytes()
+    ).model_copy(update={"invoice_number": uuid.uuid4().hex[:8]})
+
+    class _FakeVisionGraph:
+        def invoke(self, _state, _config):
+            return {
+                "strategy": "vision",
+                "extracted": data,
+                "findings": [],
+                "signals": [],
+                "classification": SimpleNamespace(category="OFFICE_SUPPLIES", department="ADMIN"),
+                "status": "enriched",
+            }
+
+    batch_id = str(uuid.uuid4())
+    task = {
+        "batch_id": batch_id,
+        "invoice_id": "INV-PDF-TEST",
+        "source_path": "uploads/sample.pdf",
+        "source_type": "pdf",
+        "pdf_path": "uploads/sample.pdf",
+        "department": "ADMIN",
+    }
+    enriched = batch.enrich_one(task, graph=_FakeVisionGraph())
+    assert enriched["enriched"][0]["source_type"] == "pdf_vision"
+
+    state = {
+        "batch_id": batch_id,
+        "inputs": [task],
+        "enriched": enriched["enriched"],
+        "failed": [],
+        "persisted": [],
+        "consumption": [],
+        "raised": [],
+        "unroutable": [],
+        "auto": [],
+        "needs_approval": [],
+        "posted": [],
+        "status": "",
+    }
+    with get_owner_engine().begin() as own:
+        joined = batch.serial_join(state, conn=own)
+
+    assert len(joined["persisted"]) == 1
+    db_id = uuid.UUID(joined["persisted"][0]["db_id"])
+    committed_rows.append(db_id)
+
+    with get_owner_engine().begin() as own:
+        stored_type = own.execute(
+            select(models.invoices.c.source_type).where(models.invoices.c.id == db_id)
+        ).scalar_one()
+    assert stored_type == "pdf_vision"
+
+
+

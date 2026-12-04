@@ -97,3 +97,11 @@ def test_load_test_percentile_and_subset_cap() -> None:
     assert load_test.select_batch_size(covered_count=285, target_n=100) == 100
     with pytest.raises(SystemExit):
         load_test.select_batch_size(covered_count=0, target_n=100)
+
+
+def test_streamlit_theme_and_entrypoint_replay_seed_present() -> None:
+    assert (REPO_ROOT / ".streamlit" / "config.toml").is_file()
+    dockerfile = (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "COPY .streamlit ./.streamlit" in dockerfile
+    entrypoint = (REPO_ROOT / "docker" / "entrypoint.sh").read_text(encoding="utf-8")
+    assert "LLM_MODE=replay .venv/bin/python -m scripts.seed_demo" in entrypoint

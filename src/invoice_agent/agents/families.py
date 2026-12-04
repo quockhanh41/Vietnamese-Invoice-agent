@@ -30,6 +30,7 @@ MODEL_FAMILIES: dict[str, str] = {
     "groq/openai/gpt-oss-120b": "openai-oss",
     "openai/gpt-4o-mini": "openai-gpt4",
     "gemini/gemini-3.5-flash": "google-gemini",
+    "groq/qwen/qwen3.8-27b": "qwen",
     "openrouter/qwen/qwen3-next-80b-a3b-instruct:free": "qwen",
 }
 

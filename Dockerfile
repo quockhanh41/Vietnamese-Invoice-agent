@@ -23,6 +23,7 @@ COPY scripts ./scripts
 COPY assets ./assets
 COPY tests/fixtures/llm_cache ./tests/fixtures/llm_cache
 COPY docker/entrypoint.sh ./docker/entrypoint.sh
+COPY .streamlit ./.streamlit
 
 RUN uv venv --python 3.13 .venv \
     && uv pip sync --python .venv/bin/python requirements.lock \

@@ -35,13 +35,20 @@ def _park(committed_rows):
 def test_the_queue_lists_a_parked_invoice(client, committed_rows):
     db_id, _ = _park(committed_rows)
     body = client.get("/approvals").json()
-    assert str(db_id) in [r["invoice_id"] for r in body]
+    matched = [r for r in body if r["invoice_id"] == str(db_id)]
+    assert len(matched) == 1
+    row = matched[0]
+    assert row["invoice_number"]
+    assert row["total_amount"] is not None
+    assert row["seller_tax_code"]
+    assert "flag_codes" in row and "PRICE_OUTLIER" in row["flag_codes"]
 
 
 def test_the_payload_a_reviewer_reads(client, committed_rows):
     db_id, _ = _park(committed_rows)
     body = client.get(f"/approvals/{db_id}").json()
     assert body["interrupt_payload"]["invoice"]["invoice_number"]
+    assert "seller_name" in body["interrupt_payload"]["invoice"]
     assert body["interrupt_payload"]["flags"][0]["code"] == "PRICE_OUTLIER"
     assert body["decision"] is None
 
