@@ -74,6 +74,13 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=404, detail="web UI not built")
         return FileResponse(target, media_type="text/html; charset=utf-8")
 
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> FileResponse:
+        target = STATIC_DIR / "favicon.ico"
+        if not target.is_file():
+            raise HTTPException(status_code=404, detail="favicon not found")
+        return FileResponse(target, media_type="image/x-icon")
+
     return app
 
 

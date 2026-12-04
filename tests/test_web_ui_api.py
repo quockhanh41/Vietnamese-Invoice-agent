@@ -31,8 +31,12 @@ def test_root_serves_web_ui_with_security_headers(client: TestClient) -> None:
 def test_static_assets_are_served(client: TestClient) -> None:
     css = client.get("/static/styles.css")
     js = client.get("/static/app.js")
+    png = client.get("/static/favicon.png")
+    ico = client.get("/favicon.ico")
     assert css.status_code == 200
     assert js.status_code == 200
+    assert png.status_code == 200
+    assert ico.status_code == 200
 
 
 def test_meta_returns_mode_departments_and_samples(client: TestClient) -> None:
